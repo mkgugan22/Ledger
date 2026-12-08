@@ -17,3 +17,27 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Security headers for the UI served by Netlify.
+#
+# What the Content-Security-Policy allows, and why:
+#   script-src 'self'            the Vite build has no inline scripts; blocks injected scripts
+#   style-src ... 'unsafe-inline' React, Recharts and Framer Motion set inline style attributes
+#   style-src/font-src Google     the Inter, Fraunces and JetBrains Mono fonts in index.html
+#   img-src data: blob:           Bootstrap's inline SVG icons and downloaded/previewed files
+#   connect-src 'self'            the API is called as /api on this same address
+#   frame-ancestors 'none'        nobody can embed this site in a page of their own
+#   form-action / base-uri 'self' blocks forms or <base> tags that send data elsewhere
+#
+# If a new feature needs another origin (an analytics script, a map, an embed),
+# add that origin to the matching directive below, otherwise the browser blocks it.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Strict-Transport-Security = "max-age=31536000"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), interest-cohort=()"
