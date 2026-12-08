@@ -1,0 +1,101 @@
+/* Year-in-review report. Everything is namespaced `lg-yir-*` and reuses the
+   dashboard's panel/KPI/table classes and the app's theme tokens, so light and
+   dark themes both work. Nothing here targets an existing page. */
+
+.lg-yir { --yir-good: var(--lg-income); --yir-watch: var(--lg-spending); --yir-fair: var(--lg-needs); --yir-info: var(--lg-savings); --yir-na: var(--lg-text-dim); }
+
+.lg-yir-up { color: var(--lg-income); }
+.lg-yir-down { color: var(--lg-spending); }
+
+/* ---------- Status banner + checklist ---------- */
+.lg-yir-status { border: 1px solid var(--lg-rule); border-left-width: 4px; border-radius: 1.05rem; background: var(--lg-surface); padding: 1.1rem 1.15rem; margin-bottom: 1rem; box-shadow: var(--lg-shadow-sm); }
+.lg-yir-status.lg-yir-tone-good { border-left-color: var(--yir-good); }
+.lg-yir-status.lg-yir-tone-watch { border-left-color: var(--yir-watch); }
+.lg-yir-status.lg-yir-tone-info { border-left-color: var(--yir-info); }
+.lg-yir-status-title { font-weight: 650; letter-spacing: -.01em; }
+.lg-yir-checklist { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .65rem .9rem; }
+.lg-yir-checklist li { display: flex; gap: .55rem; align-items: flex-start; font-size: .82rem; }
+.lg-yir-checklist li > svg { margin-top: .2rem; flex: 0 0 auto; color: var(--lg-text-dim); }
+.lg-yir-state { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--lg-text-dim); margin-left: .3rem; }
+
+/* ---------- Layout ---------- */
+.lg-yir-panel { margin-bottom: 1rem; }
+.lg-yir-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.lg-yir-grid > .lg-yir-panel { margin-bottom: 0; }
+.lg-yir-subhead { margin: 1.1rem 0 .4rem; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--lg-text-dim); }
+.lg-yir-row { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding: .42rem 0; border-bottom: 1px solid color-mix(in srgb, var(--lg-rule) 65%, transparent); font-size: .82rem; }
+.lg-yir-row:last-of-type { border-bottom: 0; }
+.lg-yir-row > span:last-child, .lg-yir-row > strong { text-align: right; font-variant-numeric: tabular-nums; }
+.lg-yir-table th, .lg-yir-table td { font-variant-numeric: tabular-nums; }
+.lg-yir-table tfoot td { border-top: 1px solid var(--lg-rule); border-bottom: 0; }
+.lg-yir-foot { margin: 1rem 0 2rem; }
+
+.lg-yir-tag { display: inline-block; margin-left: .45rem; padding: .08rem .4rem; border-radius: 99px; font-size: .62rem; font-weight: 650; letter-spacing: .03em; border: 1px solid currentColor; vertical-align: middle; }
+.lg-yir-tag-good { color: var(--lg-income); }
+.lg-yir-tag-watch { color: var(--lg-spending); }
+
+/* ---------- Stacked share bar (2px surface gap between segments) ---------- */
+.lg-yir-share { display: flex; gap: 2px; height: 14px; border-radius: 99px; overflow: hidden; background: var(--lg-surface); }
+.lg-yir-share > span { display: block; min-width: 3px; }
+.lg-yir-legend { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .3rem; font-size: .8rem; }
+.lg-yir-legend li { display: grid; grid-template-columns: 10px 1fr auto auto; gap: .5rem; align-items: center; }
+.lg-yir-legend strong { font-variant-numeric: tabular-nums; }
+.lg-yir-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* ---------- Scorecard & highlights ---------- */
+.lg-yir-score, .lg-yir-highlights { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.lg-yir-score li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .65rem .8rem; border: 1px solid var(--lg-rule); border-left-width: 4px; border-radius: .75rem; background: var(--lg-surface-soft); }
+.lg-yir-score li.lg-yir-tone-good { border-left-color: var(--yir-good); }
+.lg-yir-score li.lg-yir-tone-fair { border-left-color: var(--yir-fair); }
+.lg-yir-score li.lg-yir-tone-watch { border-left-color: var(--yir-watch); }
+.lg-yir-score li.lg-yir-tone-na { border-left-color: var(--yir-na); }
+.lg-yir-chip { display: inline-flex; align-items: center; gap: .25rem; margin-top: .2rem; font-size: .68rem; font-weight: 650; }
+.lg-yir-tone-good .lg-yir-chip { color: var(--yir-good); }
+.lg-yir-tone-fair .lg-yir-chip { color: var(--yir-fair); }
+.lg-yir-tone-watch .lg-yir-chip { color: var(--yir-watch); }
+.lg-yir-tone-na .lg-yir-chip { color: var(--yir-na); }
+.lg-yir-highlights li { padding: .6rem .8rem; border: 1px solid var(--lg-rule); border-left-width: 4px; border-radius: .75rem; font-size: .84rem; background: var(--lg-surface-soft); }
+.lg-yir-highlights li.lg-yir-tone-good { border-left-color: var(--yir-good); }
+.lg-yir-highlights li.lg-yir-tone-watch { border-left-color: var(--yir-watch); }
+.lg-yir-highlights li.lg-yir-tone-info { border-left-color: var(--yir-info); }
+
+.lg-yir-data { margin-top: .75rem; font-size: .8rem; }
+.lg-yir-data summary { cursor: pointer; color: var(--lg-text-dim); }
+
+@media (max-width: 1000px) {
+  .lg-yir-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 575.98px) {
+  .lg-yir-status { padding: .9rem; }
+  .lg-yir-legend li { grid-template-columns: 10px 1fr auto; }
+  .lg-yir-legend li > span.text-secondary { display: none; }
+}
+
+/* ---------- Print / Save as PDF ----------
+   Scoped by `html.lg-printing-report`, which the page adds only while mounted,
+   so printing any other page is unaffected. */
+@media print {
+  :root.lg-printing-report[data-theme] {
+    --lg-page: #fff; --lg-page-dim: #f3efe2; --lg-surface: #fff; --lg-surface-soft: #faf8f0; --lg-rule: #d8cca8;
+    --lg-text: #20291f; --lg-text-dim: #5b6355;
+    --lg-income: #3e6259; --lg-needs: #8a6642; --lg-savings: #3f6c82; --lg-spending: #a8432e;
+    --bs-body-bg: #fff; --bs-body-color: #20291f; --bs-secondary-color: #5b6355; --bs-table-color: #20291f;
+    color-scheme: light;
+  }
+  .lg-printing-report body { background: #fff !important; }
+  .lg-printing-report .lg-sidebar,
+  .lg-printing-report .lg-topbar,
+  .lg-printing-report .lg-bottom-nav,
+  .lg-printing-report .lg-bottom-spacer,
+  .lg-printing-report .lg-scroll-progress,
+  .lg-printing-report canvas[aria-hidden="true"],
+  .lg-printing-report .lg-yir-noprint { display: none !important; }
+  .lg-printing-report .lg-yir-panel,
+  .lg-printing-report .lg-yir-status,
+  .lg-printing-report .lg-dashboard-kpi { break-inside: avoid; box-shadow: none; }
+  .lg-printing-report .lg-yir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lg-printing-report .lg-dashboard-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lg-printing-report .lg-dashboard-panel { background: #fff !important; }
+  .lg-printing-report .lg-yir-data[open] { display: block; }
+  .lg-printing-report .container-xl { max-width: none; padding: 0; }
+}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Navbar, Container, Offcanvas } from "react-bootstrap";
-import { Landmark, Menu, BookOpen, PlusCircle, List, PiggyBank, TrendingUp, Sun, Moon, LogOut, Target, Sparkles, Banknote, CreditCard, Compass } from "lucide-react";
+import { Landmark, Menu, BookOpen, PlusCircle, List, PiggyBank, TrendingUp, Sun, Moon, LogOut, Target, Sparkles, Banknote, CreditCard, Compass, FileBarChart } from "lucide-react";
 
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: BookOpen, end: true },
@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { to: "/sip-growth", label: "SIP Growth", icon: TrendingUp },
   { to: "/bonds", label: "Bonds", icon: Banknote },
   { to: "/obligations", label: "Obligations", icon: CreditCard },
+  { to: "/year-in-review", label: "Year in Review", icon: FileBarChart },
   { to: "/ledger-ai", label: "Ledger AI", icon: Sparkles },
 ];
 

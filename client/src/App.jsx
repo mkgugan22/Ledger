@@ -16,6 +16,7 @@ const SipGrowth = lazy(() => import("./components/investments/SipGrowth.jsx"));
 const Bonds = lazy(() => import("./components/bonds/Bonds.jsx"));
 const Obligations = lazy(() => import("./components/obligations/Obligations.jsx"));
 const AutoSipConsent = lazy(() => import("./components/investments/AutoSipConsent.jsx"));
+const YearReport = lazy(() => import("./components/report/YearReport.jsx"));
 import {
   createTransaction,
   editTransaction,
@@ -395,6 +396,7 @@ export default function App() {
         <Route path="sip-growth" element={<SipGrowth investments={investments} onInvestmentAdded={addInvestmentItem} onInvestmentUpdated={updateInvestmentItem} />} />
         <Route path="bonds" element={<Bonds bonds={bonds} investments={investments} onBondAdded={addBondItem} onBondUpdated={updateBondItem} />} />
         <Route path="obligations" element={<Obligations debts={debts} bills={bills} transactions={transactions} addTransaction={addTransaction} addDebt={addDebt} updateDebt={updateDebt} deleteDebt={deleteDebt} addBill={addBill} updateBill={updateBill} deleteBill={deleteBill} />} />
+        <Route path="year-in-review" element={loaded ? <YearReport transactions={transactions} investments={investments} bonds={bonds} valuations={valuations} budgets={budgets} debts={debts} bills={bills} /> : <DashboardSkeleton />} />
         <Route path="ledger-ai" element={<LedgerAI />} />
       </Route>
     </Routes>
