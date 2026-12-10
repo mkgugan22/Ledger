@@ -70,6 +70,9 @@ jobs:
       group: ledger-netlify-production
       cancel-in-progress: false
     steps:
+      # The deploy job needs the repository config so Netlify applies netlify.toml
+      # redirects (including /api/* -> the Render API) and response headers.
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: ledger-client-dist
