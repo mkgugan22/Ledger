@@ -82,7 +82,7 @@ jobs:
           set -euo pipefail
           test -n "$NETLIFY_AUTH_TOKEN" || { echo "Missing NETLIFY_AUTH_TOKEN secret"; exit 1; }
           test -n "$NETLIFY_SITE_ID" || { echo "Missing NETLIFY_SITE_ID variable"; exit 1; }
-          npx --yes netlify-cli@23.11.0 deploy --prod --dir=client/dist --site="$NETLIFY_SITE_ID" --message="Ledger production $GITHUB_SHA"
+          npx --yes netlify-cli@23.11.0 deploy --prod --no-build --dir=client/dist --site="$NETLIFY_SITE_ID" --message="Ledger production $GITHUB_SHA"
 
   deploy-backend:
     name: Deploy backend to Render
