@@ -1,4 +1,4 @@
-name: CI
+name: CI and CD
 
 on:
   push:
@@ -7,15 +7,22 @@ on:
     branches: [main]
 
 concurrency:
-  group: ledger-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ledger-ci-\${{ github.workflow }}-\${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   verify:
+    name: Build, lint and test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
@@ -23,15 +30,131 @@ jobs:
             package-lock.json
             server/package-lock.json
             client/package-lock.json
+
       - name: Install root dependencies
         run: npm ci
-      # The current server lockfile is missing entries required by server/package.json.
-      # npm install reconciles it in the CI workspace until the updated lockfile is committed.
+
+      # Keep the existing install behavior: the server lockfile is currently
+      # out of sync with server/package.json.
       - name: Install server dependencies
         run: npm install --prefix server
-      # The client lockfile is also currently out of sync with client/package.json.
+
+      # Keep the existing install behavior: the client lockfile is currently
+      # out of sync with client/package.json.
       - name: Install client dependencies
         run: npm install --prefix client
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build:client
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build frontend
+        run: npm run build:client
+
+      - name: Upload frontend build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledger-client-dist
+          path: client/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  security:
+    name: Semgrep security scan
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    permissions:
+      contents: read
+    env:
+      SEMGREP_APP_TOKEN: \${{ secrets.SEMGREP_APP_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep CI
+        run: semgrep ci
+
+  deploy-frontend:
+    name: Deploy frontend to Netlify
+    needs: [verify, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: ledger-production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Download verified frontend build
+        uses: actions/download-artifact@v4
+        with:
+          name: ledger-client-dist
+          path: client/dist
+
+      - name: Deploy to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: \${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: \${{ vars.NETLIFY_SITE_ID }}
+        run: |
+          test -n "$NETLIFY_AUTH_TOKEN" || { echo "Missing NETLIFY_AUTH_TOKEN secret"; exit 1; }
+          test -n "$NETLIFY_SITE_ID" || { echo "Missing NETLIFY_SITE_ID repository variable"; exit 1; }
+          npx --yes netlify-cli@23.11.0 deploy \
+            --prod \
+            --dir=client/dist \
+            --site="$NETLIFY_SITE_ID" \
+            --message="Ledger production \$\{GITHUB_SHA}"
+
+  deploy-backend:
+    name: Deploy backend to Render
+    needs: [verify, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: ledger-production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Trigger deployment for this exact commit
+        env:
+          RENDER_API_KEY: \${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: \${{ vars.RENDER_SERVICE_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$RENDER_API_KEY" || { echo "Missing RENDER_API_KEY secret"; exit 1; }
+          test -n "$RENDER_SERVICE_ID" || { echo "Missing RENDER_SERVICE_ID repository variable"; exit 1; }
+
+          response="$(curl --silent --show-error --fail-with-body \
+            --request POST \
+            --url "https://api.render.com/v1/services/\${RENDER_SERVICE_ID}/deploys" \
+            --header "Authorization: Bearer \${RENDER_API_KEY}" \
+            --header "Content-Type: application/json" \
+            --data "{\"commitId\":\"\${GITHUB_SHA}\"}")"
+
+          deploy_id="$(printf '%s' "$response" | jq -r '.id // empty')"
+          test -n "$deploy_id" || { echo "Render did not return a deploy ID"; printf '%s\n' "$response"; exit 1; }
+          echo "Render deployment started: $deploy_id"
+
+          for attempt in $(seq 1 60); do
+            deploy="$(curl --silent --show-error --fail-with-body \
+              --url "https://api.render.com/v1/services/\${RENDER_SERVICE_ID}/deploys/\${deploy_id}" \
+              --header "Authorization: Bearer \${RENDER_API_KEY}")"
+            status="$(printf '%s' "$deploy" | jq -r '.status // empty')"
+            echo "Render deployment status: \${status:-unknown} (attempt \${attempt}/60)"
+
+            case "$status" in
+              live)
+                echo "Render deployment completed successfully."
+                exit 0
+                ;;
+              build_failed|update_failed|pre_deploy_failed|canceled)
+                printf '%s\n' "$deploy" | jq '{id, status, commit, finishedAt}'
+                exit 1
+                ;;
+            esac
+            sleep 15
+          done
+
+          echo "Timed out waiting for Render deployment to finish."
+          exit 1
