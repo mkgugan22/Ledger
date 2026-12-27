@@ -12,7 +12,7 @@ export async function acquireAutoSipSchedulerLock(ownerId = randomUUID(), now = 
   const reclaimed = await AutoSipLock.findOneAndUpdate(
     { _id: LOCK_ID, expiresAt: { $lte: now } },
     { $set: { ownerId, expiresAt } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
 
   if (reclaimed) return ownerId;
