@@ -1,0 +1,65 @@
+/* Premium Ledger companion: one consistent character, driven by real UI state. */
+.plc {
+  --plc-glow: rgba(150, 116, 255, .28);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 164px;
+  height: 190px;
+  isolation: isolate;
+  flex: 0 0 auto;
+}
+.plc-aura {
+  position: absolute;
+  inset: 12% 5% 4%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--plc-glow), rgba(69, 211, 231, .1) 48%, transparent 72%);
+  filter: blur(9px);
+}
+.plc-art { width: 100%; height: 100%; overflow: visible; }
+.plc-character { transform-box: fill-box; transform-origin: 50% 88%; animation: plc-idle 4.8s ease-in-out infinite; }
+.plc-eye { transform-box: fill-box; transform-origin: center; animation: plc-blink 5.4s infinite; }
+.plc-eye--right { animation-delay: .12s; }
+.plc-brow { fill: none; stroke: #A6C3EF; stroke-width: 2.4; stroke-linecap: round; transition: transform .22s ease; }
+.plc-mouth { transform-box: fill-box; transform-origin: center; transition: d .2s ease, transform .2s ease; }
+.plc-sparkles { opacity: .72; animation: plc-glint 3.8s ease-in-out infinite; }
+.plc-message {
+  position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%);
+  max-width: 230px; width: max-content; padding: .45rem .7rem;
+  border: 1px solid rgba(171, 153, 255, .25); border-radius: 12px;
+  background: rgba(14, 25, 47, .9); color: #E8EAF8; font-size: .72rem;
+  line-height: 1.35; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.2);
+}
+.plc--small { width: 54px; height: 64px; }
+.plc--small .plc-message { display: none; }
+.plc--large { width: 210px; height: 242px; }
+.plc--happy { --plc-glow: rgba(84, 220, 190, .32); }
+.plc--sad { --plc-glow: rgba(104, 149, 226, .2); }
+.plc--angry { --plc-glow: rgba(255, 105, 125, .24); }
+.plc--concerned { --plc-glow: rgba(255, 184, 93, .22); }
+.plc--listening .plc-character { animation: plc-listen 1.8s ease-in-out infinite; }
+.plc--thinking .plc-character { animation: plc-think 2.2s ease-in-out infinite; }
+.plc--speaking .plc-mouth { animation: plc-talk .34s ease-in-out infinite alternate; }
+.plc--speaking .plc-character { animation: plc-speak 1.4s ease-in-out infinite; }
+.plc--happy .plc-character { animation: plc-happy .9s ease-in-out 2; }
+.plc--happy .plc-mouth { transform: scaleY(1.25); }
+.plc--sad .plc-mouth { transform: translateY(3px) scaleY(-.85); }
+.plc--sad .plc-brow--left { transform: rotate(-12deg) translateY(2px); }
+.plc--sad .plc-brow--right { transform: rotate(12deg) translateY(2px); }
+.plc--angry .plc-brow--left { transform: rotate(17deg) translateY(3px); }
+.plc--angry .plc-brow--right { transform: rotate(-17deg) translateY(3px); }
+.plc--angry .plc-mouth { transform: scaleY(-.65); }
+.plc--concerned .plc-mouth { transform: translateY(2px) scaleX(.72); }
+@keyframes plc-idle { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(1deg); } }
+@keyframes plc-blink { 0%,45%,48%,100% { transform: scaleY(1); } 46%,47% { transform: scaleY(.08); } }
+@keyframes plc-glint { 0%,100% { opacity: .42; } 50% { opacity: .9; } }
+@keyframes plc-listen { 0%,100% { transform: rotate(0); } 40% { transform: rotate(3deg) translateY(-2px); } 75% { transform: rotate(-2deg); } }
+@keyframes plc-think { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-4deg) translateY(-3px); } }
+@keyframes plc-speak { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes plc-talk { from { transform: scaleY(.55); } to { transform: scaleY(1.45); } }
+@keyframes plc-happy { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-2deg); } }
+@media (max-width: 575.98px) { .plc--large { width: 150px; height: 176px; } }
+@media (prefers-reduced-motion: reduce) {
+  .plc *, .plc *::before, .plc *::after { animation: none !important; transition: none !important; }
+}
