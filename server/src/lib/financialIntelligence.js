@@ -95,23 +95,35 @@ export function detectSpendingAnomalies(transactions, targetMonth, historyMonths
 }
 
 export function analyzeInvestments(investments) {
-  const funds = new Map();
+  const grouped = new Map();
   for (const item of investments) {
     const key = item.fund || "Unlabelled";
-    const current = funds.get(key) || { fund: key, invested: 0, currentValue: 0, assetClass: item.assetClass || "Other", records: 0, benchmarkReturn: null };
-    current.invested += Number(item.invested) || 0;
-    current.currentValue += Number(item.currentValue) || 0;
-    current.records += 1;
-    if (Number.isFinite(Number(item.benchmarkReturn))) current.benchmarkReturn = Number(item.benchmarkReturn);
-    funds.set(key, current);
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(item);
   }
-  const rows = [...funds.values()].map((item) => ({
-    ...item, invested: round(item.invested), currentValue: round(item.currentValue),
-    gainLoss: round(item.currentValue - item.invested),
-    absoluteReturnPct: item.invested > 0 ? round((item.currentValue / item.invested - 1) * 100) : null,
-    benchmarkGapPct: item.benchmarkReturn === null ? null : round((item.currentValue / Math.max(item.invested, 1) - 1) * 100 - item.benchmarkReturn),
-  }));
-  return { funds: rows, totals: { invested: round(sum(rows, (r) => r.invested)), currentValue: round(sum(rows, (r) => r.currentValue)), gainLoss: round(sum(rows, (r) => r.gainLoss)) }, note: "Aggregates saved investment snapshots; cash flows and XIRR must be evaluated separately for time-weighted performance." };
+  const rows = [...grouped.entries()].map(([fund, records]) => {
+    const snapshots = records.filter((item) => item.type === "Status").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const latest = snapshots[0];
+    const contributions = records.filter((item) => item.type !== "Status");
+    const invested = latest ? Number(latest.invested) || 0 : sum(contributions, (item) => item.invested);
+    const currentValue = latest ? Number(latest.currentValue) || 0 : sum(contributions, (item) => item.currentValue);
+    const benchmarkRecord = [...records].reverse().find((item) => Number.isFinite(Number(item.benchmarkReturn)));
+    const benchmarkReturn = benchmarkRecord ? Number(benchmarkRecord.benchmarkReturn) : null;
+    const assetClass = latest?.assetClass || records[records.length - 1]?.assetClass || "Other";
+    return {
+      fund, assetClass, records: records.length, invested: round(invested), currentValue: round(currentValue),
+      gainLoss: round(currentValue - invested),
+      absoluteReturnPct: invested > 0 ? round((currentValue / invested - 1) * 100) : null,
+      benchmarkReturn,
+      benchmarkGapPct: benchmarkReturn === null || invested <= 0 ? null : round((currentValue / invested - 1) * 100 - benchmarkReturn),
+      valuationSource: latest ? "latest-status-snapshot" : "contribution-records",
+    };
+  });
+  return {
+    funds: rows,
+    totals: { invested: round(sum(rows, (r) => r.invested)), currentValue: round(sum(rows, (r) => r.currentValue)), gainLoss: round(sum(rows, (r) => r.gainLoss)) },
+    note: "Uses the latest Status snapshot per fund when available; otherwise aggregates contribution records. These are saved snapshots, not live valuations or XIRR.",
+  };
 }
 
 export function buildMonthlyReport(transactions, month) {
