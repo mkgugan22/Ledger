@@ -31,7 +31,7 @@ router.post(
     const doc = await Budget.findOneAndUpdate(
       { user: req.userId, month, mode, type },
       { user: req.userId, month, mode, type, plannedAmount },
-      { new: true, upsert: true, runValidators: true }
+      { returnDocument: "after", upsert: true, runValidators: true }
     );
     res.status(201).json(doc);
   })
