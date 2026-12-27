@@ -296,3 +296,16 @@ export function chatWithLedgerAI({ message, history }, onChunk) {
     })();
   });
 }
+
+export const fetchFinancialInsights = (month) => request(`/insights/overview${month ? `?month=${encodeURIComponent(month)}` : ""}`);
+export const fetchPersonalizedInsights = (month) => request(`/insights/personalized${month ? `?month=${encodeURIComponent(month)}` : ""}`);
+export const fetchMonthlyFinancialReport = (month) => request(`/insights/monthly-report?month=${encodeURIComponent(month)}`);
+export const fetchTaxOrganizationSummary = (year) => request(`/insights/tax-summary?year=${encodeURIComponent(year)}`);
+export const searchLedger = (query, limit = 8) => request(`/productivity/search?q=${encodeURIComponent(query)}&limit=${limit}`);
+export const fetchFinancialNotifications = () => request("/productivity/notifications");
+export const enqueueMonthlyReport = (year, month) => request("/jobs/monthly-report", { method: "POST", body: JSON.stringify({ year, month }) });
+export const fetchBackgroundJob = (id) => request(`/jobs/${encodeURIComponent(id)}`);
+export const fetchApiMetrics = () => request("/ops/metrics");
+export const startMfaSetup = () => request("/auth/mfa/setup", { method: "POST", body: JSON.stringify({}) });
+export const enableMfa = (code) => request("/auth/mfa/enable", { method: "POST", body: JSON.stringify({ code }) });
+export const disableMfa = (code) => request("/auth/mfa/disable", { method: "POST", body: JSON.stringify({ code }) });

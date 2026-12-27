@@ -34,6 +34,8 @@ export default function Login({ onAuthenticated }) {
   const [mode, setMode] = useState(actionTokens.reset ? "reset" : "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaRequired, setMfaRequired] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
@@ -79,7 +81,9 @@ export default function Login({ onAuthenticated }) {
     }
     try {
       if (mode === "login") {
-        const result = await login({ email, password });
+        const result = await login({ email, password, ...(mfaCode ? { mfaCode } : {}) });
+        setMfaRequired(false);
+        setMfaCode("");
         setLoginAttempts(0);
         setCompanionMood("happy");
         setCompanionMessage("You're in! Welcome back.");
@@ -131,6 +135,8 @@ export default function Login({ onAuthenticated }) {
         setCompanionMood("concerned");
         setCompanionMessage("I couldn't sign you in just now. Let's try again.");
       }
+      if (err.code === "MFA_REQUIRED") { setMfaRequired(true); setMessage("Two-step verification is enabled. Enter the code from your authenticator app."); }
+      if (err.code === "MFA_INVALID") { setMfaRequired(true); setMfaCode(""); }
       if (err.code === "EMAIL_VERIFICATION_REQUIRED") setMode("resend");
     } finally {
       setBusy(false);
@@ -191,6 +197,20 @@ export default function Login({ onAuthenticated }) {
                 <Form.Group className="mb-3">
                   <Form.Label>Email</Form.Label>
                   <Form.Control type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                </Form.Group>
+              )}
+
+              {mode === "login" && mfaRequired && (
+                <Form.Group className="mb-3">
+                  <Form.Label>Authenticator or recovery code</Form.Label>
+                  <Form.Control
+                    value={mfaCode}
+                    onChange={(event) => setMfaCode(event.target.value)}
+                    autoComplete="one-time-code"
+                    placeholder="Enter your 6-digit code or recovery code"
+                    required
+                  />
+                  <Form.Text className="text-secondary">Use a current authenticator code or one unused recovery code.</Form.Text>
                 </Form.Group>
               )}
 

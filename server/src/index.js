@@ -4,6 +4,7 @@ import { validateEnv } from "./validateEnv.js";
 import { createApp } from "./app.js";
 import { startAutoSipScheduler } from "./services/autoSip.js";
 import mongoose from "mongoose";
+import { startBackgroundWorker } from "./services/backgroundJobs.js";
 
 dotenv.config();
 validateEnv();
@@ -22,6 +23,7 @@ const server = await connectDB()
 // the app asks the user before adding anything, so this timer only runs when
 // AUTO_SIP_REQUIRE_CONSENT=false. See services/autoSip.js.
 const stopAutoSip = startAutoSipScheduler();
+const stopBackgroundWorker = startBackgroundWorker();
 
 // Drain in-flight HTTP requests before closing MongoDB. This is important
 // during Render restarts/deploys: active users get a clean connection close
@@ -32,6 +34,7 @@ const shutdown = (signal) => {
   shuttingDown = true;
   console.log(`${signal} received; draining Ledger API connections...`);
   stopAutoSip();
+  stopBackgroundWorker();
 
   server.close(async () => {
     try {

@@ -341,3 +341,11 @@ The repository supports a static client plus a Node API:
 ## License
 
 This project is provided for personal use and experimentation.
+
+## Phase 2–5 platform work (feature branch)
+
+The `feature/phases-2-5-financial-platform` branch adds the first backend foundations for financial intelligence, search and notifications, operational metrics, durable background jobs, and optional TOTP MFA. See [server/README.md](server/README.md) for endpoint details, configuration, and calculation limitations.
+
+These APIs are additive and user-scoped. Existing transaction list behavior remains a plain array when no pagination or filters are requested. Forecasts and tax organization summaries are explicitly labeled as estimates/record summaries, not guarantees or tax calculations.
+
+The feature branch is not a production release. Before merge, run the full CI suite, validate MFA with a configured encryption key in staging, test job leases with multiple worker processes, and complete browser-level/mobile QA and load testing.

@@ -22,6 +22,11 @@ import { requireAuth } from "./middleware/auth.js";
 import { apiRateLimit } from "./middleware/rateLimit.js";
 import aiRouter from "./routes/ai.js";
 import aiShareRouter from "./routes/aiShare.js";
+import insightsRouter from "./routes/insights.js";
+import productivityRouter from "./routes/productivity.js";
+import opsRouter from "./routes/ops.js";
+import jobsRouter from "./routes/jobs.js";
+import { recordApiRequest } from "./lib/apiMetrics.js";
 import { aiRateLimit, aiShareReadRateLimit } from "./middleware/rateLimit.js";
 
 // Builds and returns the configured Express app without connecting to a
@@ -83,6 +88,7 @@ export function createApp() {
     next();
   });
   app.use(cookieParser());
+  app.use(recordApiRequest);
 
   // SameSite=None is needed by the cross-site Netlify/Render deployment.
   // Validate browser Origin on every state-changing API call to prevent CSRF.
@@ -117,6 +123,10 @@ export function createApp() {
   // see the comment in middleware/rateLimit.js.
   app.use(apiRateLimit);
   app.use("/api/bootstrap", bootstrapRouter);
+  app.use("/api/insights", insightsRouter);
+  app.use("/api/productivity", productivityRouter);
+  app.use("/api/ops", opsRouter);
+  app.use("/api/jobs", jobsRouter);
   app.use("/api/export", exportRouter);
   app.use("/api/market", marketRouter);
   app.use("/api/transactions", transactionsRouter);
