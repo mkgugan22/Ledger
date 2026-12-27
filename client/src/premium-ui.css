@@ -107,3 +107,22 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Fixed character dock never intercepts pointer or keyboard interaction. */
+.plc-dock {
+  position: fixed;
+  right: 20px;
+  bottom: 66px;
+  z-index: 880;
+  width: 58px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 6px 16px rgba(10, 16, 34, .22));
+}
+.plc-dock .plc { width: 58px; height: 68px; }
+@media (max-width: 575.98px) {
+  .plc-dock { right: 8px; bottom: 72px; transform: scale(.88); transform-origin: bottom right; }
+}
