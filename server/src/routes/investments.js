@@ -84,7 +84,7 @@ router.put(
     const doc = await Investment.findOneAndUpdate(
       { _id: req.params.id, user: req.userId },
       req.body,
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
     if (!doc) return res.status(404).json({ error: "Investment not found" });
     res.json(doc);
