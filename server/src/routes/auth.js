@@ -161,7 +161,7 @@ router.post(
         $set: { emailVerified: true },
         $unset: { emailVerificationTokenHash: 1, emailVerificationExpiresAt: 1 },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!user) return res.status(400).json({ error: "This verification link is invalid or has expired." });
@@ -257,7 +257,7 @@ router.post(
         $unset: { passwordResetTokenHash: 1, passwordResetExpiresAt: 1 },
         $inc: { tokenVersion: 1 },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!user) return res.status(400).json({ error: "This password reset link is invalid or has expired." });
