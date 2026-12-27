@@ -1,0 +1,94 @@
+name: Phase 1 Dependency Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/phase1-stabilization
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "server/package.json"
+      - "server/package-lock.json"
+      - "client/package.json"
+      - "client/package-lock.json"
+      - ".github/workflows/phase1-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ledger-phase1-audit
+  cancel-in-progress: true
+
+jobs:
+  dependency-audit:
+    name: Audit root, server and client dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated Phase 1 branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Install locked root dependencies
+        run: npm ci
+
+      - name: Install locked server dependencies
+        run: npm ci --prefix server
+
+      - name: Install locked client dependencies
+        run: npm ci --prefix client
+
+      - name: Audit root dependencies
+        id: root-audit
+        continue-on-error: true
+        run: npm audit --json > audit-root.json
+
+      - name: Audit server dependencies
+        id: server-audit
+        continue-on-error: true
+        run: npm audit --prefix server --json > audit-server.json
+
+      - name: Audit client dependencies
+        id: client-audit
+        continue-on-error: true
+        run: npm audit --prefix client --json > audit-client.json
+
+      - name: Print vulnerability summaries
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          for (const name of ['root', 'server', 'client']) {
+            const file = `audit-${name}.json`;
+            if (!fs.existsSync(file)) {
+              console.log(`${name}: audit report not generated`);
+              continue;
+            }
+            try {
+              const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+              const v = report.metadata?.vulnerabilities ?? {};
+              console.log(`${name}: total=${v.total ?? 0}, info=${v.info ?? 0}, low=${v.low ?? 0}, moderate=${v.moderate ?? 0}, high=${v.high ?? 0}, critical=${v.critical ?? 0}`);
+            } catch {
+              console.log(`${name}: audit output could not be parsed; inspect raw artifact`);
+            }
+          }
+          NODE
+
+      - name: Upload complete audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledger-phase1-npm-audit
+          path: audit-*.json
+          if-no-files-found: warn
+          retention-days: 14
