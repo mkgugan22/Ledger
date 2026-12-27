@@ -161,8 +161,8 @@ router.post(
 );
 
 
-router.post("/mfa/setup", requireAuth, asyncHandler(async (req, res) => {
-  const user = await User.findById(req.userId).select("mfaEnabled +mfaPendingSecretEncrypted");
+router.post("/mfa/setup", authRateLimit, requireAuth, asyncHandler(async (req, res) => {
+  const user = await User.findById(req.userId).select("email mfaEnabled +mfaPendingSecretEncrypted");
   if (!user) return res.status(404).json({ error: "User not found." });
   if (user.mfaEnabled) return res.status(409).json({ error: "Multi-factor authentication is already enabled." });
   const secret = generateMfaSecret();
@@ -173,7 +173,7 @@ router.post("/mfa/setup", requireAuth, asyncHandler(async (req, res) => {
   res.json({ secret, otpauthUrl: `otpauth://totp/${label}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`, message: "Add this account to your authenticator app, then verify a current code to enable MFA." });
 }));
 
-router.post("/mfa/enable", requireAuth, asyncHandler(async (req, res) => {
+router.post("/mfa/enable", authRateLimit, requireAuth, asyncHandler(async (req, res) => {
   const code = String(req.body?.code || "").trim();
   if (!/^\d{6}$/.test(code)) return res.status(400).json({ error: "Enter the six-digit authenticator code." });
   const user = await User.findById(req.userId).select("+mfaPendingSecretEncrypted");
@@ -192,7 +192,7 @@ router.post("/mfa/enable", requireAuth, asyncHandler(async (req, res) => {
   res.json({ enabled: true, recoveryCodes: recovery.codes, message: "Save these recovery codes securely. They are shown only once." });
 }));
 
-router.post("/mfa/disable", requireAuth, asyncHandler(async (req, res) => {
+router.post("/mfa/disable", authRateLimit, requireAuth, asyncHandler(async (req, res) => {
   const code = String(req.body?.code || "").trim();
   const user = await User.findById(req.userId).select("+mfaSecretEncrypted +mfaRecoveryCodeHashes");
   if (!user?.mfaEnabled) return res.status(409).json({ error: "Multi-factor authentication is not enabled." });
