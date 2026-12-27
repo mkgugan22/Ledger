@@ -120,3 +120,26 @@ jobs:
           done
           echo "Timed out waiting for Render deployment."
           exit 1
+
+  deploy-design-preview:
+    name: Publish isolated Netlify design preview
+    needs: [verify, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/ledger-premium-ui-mascot-redesign'
+    runs-on: ubuntu-latest
+    # Reuse the existing Netlify credentials without changing any environment
+    # values. This job deliberately omits --prod and cannot publish production.
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ledger-client-dist
+          path: client/dist
+      - name: Publish branch-only preview
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$NETLIFY_AUTH_TOKEN" || { echo "Missing NETLIFY_AUTH_TOKEN secret"; exit 1; }
+          test -n "$NETLIFY_SITE_ID" || { echo "Missing NETLIFY_SITE_ID variable"; exit 1; }
+          npx --yes netlify-cli@23.11.0 deploy --no-build --dir=client/dist --site="$NETLIFY_SITE_ID" --alias=ledger-premium-ui --message="Ledger premium UI preview $GITHUB_SHA"
