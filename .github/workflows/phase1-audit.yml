@@ -49,11 +49,11 @@ jobs:
         continue-on-error: true
         run: npm audit --json > audit-root.json
 
-      - name: Synchronize and remediate server lockfile
+      - name: Synchronize and remediate server dependencies without major upgrades
         working-directory: server
         run: |
           npm install --package-lock-only --ignore-scripts --no-audit
-          npm audit fix --package-lock-only
+          npm audit fix
 
       - name: Verify clean server installation
         working-directory: server
@@ -64,11 +64,11 @@ jobs:
         continue-on-error: true
         run: npm audit --json > ../audit-server.json
 
-      - name: Synchronize and remediate client lockfile
+      - name: Synchronize and remediate client dependencies without major upgrades
         working-directory: client
         run: |
           npm install --package-lock-only --ignore-scripts --no-audit
-          npm audit fix --package-lock-only
+          npm audit fix
 
       - name: Verify clean client installation
         working-directory: client
