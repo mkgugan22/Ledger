@@ -1,0 +1,109 @@
+/* Ledger premium fintech visual layer. Component structure and data contracts remain untouched. */
+:root {
+  --lg-premium-violet: #9B7BFF;
+  --lg-premium-cyan: #46D6E8;
+  --lg-premium-mint: #55D6B0;
+  --lg-premium-radius: 1.15rem;
+}
+:root[data-theme="dark"] {
+  --lg-page: #081426;
+  --lg-page-dim: #101f36;
+  --lg-rule: rgba(156, 180, 222, .15);
+  --lg-text: #ECF2FF;
+  --lg-text-dim: #9BAAC4;
+  --lg-surface: rgba(15, 30, 52, .92);
+  --lg-surface-soft: #132540;
+  --lg-link: #B8A0FF;
+  --lg-focus-ring: #71E5EF;
+  --lg-shadow-sm: 0 8px 26px rgba(0, 0, 0, .18);
+  --lg-shadow-md: 0 16px 38px rgba(0, 0, 0, .25);
+  --lg-shadow-lg: 0 24px 60px rgba(0, 0, 0, .34);
+  --bs-primary: #9B7BFF;
+  --bs-primary-rgb: 155, 123, 255;
+}
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse at 78% 2%, rgba(102, 83, 190, .14), transparent 38rem),
+    radial-gradient(ellipse at 10% 72%, rgba(45, 171, 190, .08), transparent 34rem),
+    var(--lg-page);
+}
+:root[data-theme="dark"] .lg-card,
+:root[data-theme="dark"] .lg-summary-card,
+:root[data-theme="dark"] .lg-dashboard-kpi,
+:root[data-theme="dark"] .lg-ai-intro,
+:root[data-theme="dark"] .lg-ai-chat {
+  border-color: var(--lg-rule);
+  border-radius: var(--lg-premium-radius);
+  background: linear-gradient(145deg, rgba(20, 39, 66, .94), rgba(11, 25, 45, .96));
+  box-shadow: var(--lg-shadow-sm);
+  backdrop-filter: blur(16px);
+}
+:root[data-theme="dark"] .lg-summary-card:hover,
+:root[data-theme="dark"] .lg-dashboard-kpi:hover {
+  border-color: rgba(155, 123, 255, .42);
+  box-shadow: 0 16px 36px rgba(65, 52, 130, .2);
+}
+:root[data-theme="dark"] .lg-sidebar {
+  background: linear-gradient(180deg, #0B1830, #071225);
+  border-right: 1px solid rgba(156, 180, 222, .12);
+}
+:root[data-theme="dark"] .lg-nav-link.active {
+  background: linear-gradient(100deg, rgba(155,123,255,.24), rgba(70,214,232,.1));
+  color: #F5F2FF !important;
+  box-shadow: inset 3px 0 0 var(--lg-premium-violet);
+}
+:root[data-theme="dark"] .lg-nav-link:hover { color: #FFFFFF !important; }
+:root[data-theme="dark"] .lg-dashboard-eyebrow { color: #B8A0FF; }
+:root[data-theme="dark"] .lg-dashboard-kpi { border: 1px solid var(--lg-rule); }
+:root[data-theme="dark"] .lg-dashboard-kpi .lg-dashboard-kpi-icon,
+:root[data-theme="dark"] .lg-dashboard-kpi svg { color: var(--lg-premium-cyan); }
+:root[data-theme="dark"] .lg-ai-message.assistant {
+  background: linear-gradient(135deg, #172D4B, #14233C);
+  border: 1px solid rgba(156,180,222,.14);
+  color: #ECF2FF;
+}
+:root[data-theme="dark"] .lg-ai-message.user {
+  background: linear-gradient(135deg, #7257D9, #4D48A8);
+  color: #FFFFFF;
+}
+:root[data-theme="dark"] .lg-ai-composer {
+  border: 1px solid rgba(156,180,222,.18);
+  border-radius: 999px;
+  background: rgba(9, 22, 40, .9);
+  padding: .45rem;
+}
+:root[data-theme="dark"] .lg-ai-composer .form-control {
+  border: 0; background: transparent; color: #F3F6FF; box-shadow: none;
+}
+:root[data-theme="dark"] .lg-ai-send {
+  border: 0; border-radius: 50%; width: 44px; height: 44px;
+  background: linear-gradient(135deg, #B79AFF, #7E6AE9); color: #10172A;
+}
+:root[data-theme="dark"] .lg-auth-shell {
+  background: radial-gradient(ellipse at 50% 15%, rgba(111,86,203,.22), transparent 45%), #081426;
+}
+:root[data-theme="dark"] .lg-auth-card {
+  border: 1px solid var(--lg-rule);
+  border-radius: 1.5rem;
+  background: linear-gradient(145deg, #142744, #0D1B31);
+  color: var(--lg-text);
+  box-shadow: 0 28px 80px rgba(0,0,0,.34);
+}
+:root[data-theme="dark"] .lg-auth-card .form-control,
+:root[data-theme="dark"] .lg-auth-card .input-group-text {
+  background: #0B1A30; color: var(--lg-text); border-color: var(--lg-rule);
+}
+.lg-card, .lg-summary-card, .lg-dashboard-kpi, .lg-ai-intro, .lg-ai-chat, .lg-auth-card {
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+@media (max-width: 767.98px) {
+  .lg-ai-layout { grid-template-columns: minmax(0,1fr) !important; }
+  .lg-ai-intro { order: 0; }
+  .lg-ai-chat { min-height: 65vh; }
+  .lg-dashboard-kpis { gap: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-card, .lg-summary-card, .lg-dashboard-kpi, .lg-ai-intro, .lg-ai-chat, .lg-auth-card {
+    transition-duration: .01ms !important;
+  }
+}
