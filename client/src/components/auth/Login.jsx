@@ -10,7 +10,7 @@ import {
   requestPasswordReset,
   resetPassword,
 } from "../../lib/api.js";
-import LedgerMascot from "../onboarding/LedgerMascot.jsx";
+import PremiumLedgerCompanion from "../companion/PremiumLedgerCompanion.jsx";
 
 function scorePassword(value) {
   if (!value) return 0;
@@ -164,7 +164,7 @@ export default function Login({ onAuthenticated }) {
           <div className="text-center mb-4">
             <div className={`lg-login-companion ilc-mood-${companionMood}`} aria-live="polite">
               <div className="lg-login-message" role="status">{companionMessage}</div>
-              <LedgerMascot mood={companionMood} />
+              <PremiumLedgerCompanion mood={companionMood === "curious" ? "listening" : companionMood === "very-happy" || companionMood === "celebrate" ? "happy" : companionMood} size="regular" />
             </div>
             <Landmark size={30} color="var(--lg-brass)" />
             <h1 className="font-serif mt-2 mb-1">Ledger</h1>

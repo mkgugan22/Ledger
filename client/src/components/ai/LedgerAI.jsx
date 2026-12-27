@@ -244,7 +244,7 @@ export default function LedgerAI() {
       <div className="lg-ai-layout">
         <aside className="lg-card lg-ai-intro p-4">
           <div className="d-flex align-items-center gap-3 mb-3">
-            <LedgerAssistantAvatar thinking={sending} />
+            <LedgerAssistantAvatar mood={sending ? (streamingText ? "speaking" : "thinking") : "idle"} />
             <div>
               <div className="font-serif h4 mb-0">Your finance guide</div>
               <div className="small text-secondary">Powered by Gemini</div>

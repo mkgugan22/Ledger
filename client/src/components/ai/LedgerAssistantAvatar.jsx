@@ -1,10 +1,11 @@
-import { Bot } from "lucide-react";
+import PremiumLedgerCompanion from "../companion/PremiumLedgerCompanion.jsx";
 
-export default function LedgerAssistantAvatar({ thinking = false, size = "normal" }) {
+export default function LedgerAssistantAvatar({ thinking = false, mood, size = "normal" }) {
+  const resolvedMood = mood || (thinking ? "thinking" : "idle");
   return (
-    <span className={`lg-ai-avatar lg-ai-avatar-${size}${thinking ? " is-thinking" : ""}`} aria-hidden="true">
-      <Bot size={size === "small" ? 16 : 27} strokeWidth={1.75} />
-      {thinking && <span className="lg-ai-avatar-pulse" />}
-    </span>
+    <PremiumLedgerCompanion
+      mood={resolvedMood}
+      size={size === "small" ? "small" : "avatar"}
+    />
   );
 }
