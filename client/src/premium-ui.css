@@ -126,3 +126,59 @@
 @media (max-width: 575.98px) {
   .plc-dock { right: 8px; bottom: 72px; transform: scale(.88); transform-origin: bottom right; }
 }
+
+:root[data-theme="dark"] .lg-dashboard-panel {
+  border-color: rgba(156,180,222,.14);
+  border-radius: 1.15rem;
+  background: linear-gradient(145deg, rgba(18,36,61,.96), rgba(10,24,43,.96));
+  box-shadow: 0 10px 30px rgba(0,0,0,.18);
+}
+:root[data-theme="dark"] .lg-dashboard-panel:hover {
+  border-color: rgba(155,123,255,.38);
+  box-shadow: 0 18px 42px rgba(40,35,100,.2);
+}
+:root[data-theme="dark"] .lg-dashboard-section-nav {
+  background: rgba(12,26,46,.72);
+  border-color: rgba(156,180,222,.14);
+  backdrop-filter: blur(14px);
+}
+:root[data-theme="dark"] .lg-dashboard-section-indicator {
+  border-color: rgba(155,123,255,.4);
+  background: linear-gradient(110deg, rgba(155,123,255,.22), rgba(70,214,232,.1));
+  box-shadow: 0 4px 16px rgba(105,83,210,.14);
+}
+:root[data-theme="dark"] .lg-dashboard-balance {
+  background: radial-gradient(ellipse at 90% 0%, rgba(70,214,232,.22), transparent 42%), linear-gradient(135deg,#4C3C9A,#202E68 58%,#142B4B);
+  border-color: rgba(190,173,255,.26);
+}
+:root[data-theme="dark"] .lg-dashboard-pill {
+  background: rgba(155,123,255,.1);
+  border-color: rgba(155,123,255,.22);
+  color: #C8BBFF;
+}
+:root[data-theme="dark"] .lg-dashboard-category-fill {
+  background: linear-gradient(90deg, #8D72F3, #48D2DE) !important;
+  border-radius: 999px;
+}
+:root[data-theme="dark"] .lg-dashboard-tx-icon {
+  background: rgba(70,214,232,.12);
+  border: 1px solid rgba(70,214,232,.18);
+}
+:root[data-theme="dark"] .lg-dashboard-status {
+  border-radius: 999px;
+}
+:root[data-theme="dark"] .lg-ai-chat-head {
+  border-bottom: 1px solid rgba(156,180,222,.13);
+}
+:root[data-theme="dark"] .lg-ai-suggestion {
+  border: 1px solid rgba(156,180,222,.16);
+  border-radius: .85rem;
+  background: rgba(17,35,60,.8);
+  color: #DDE7FA;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+:root[data-theme="dark"] .lg-ai-suggestion:hover:not(:disabled) {
+  border-color: rgba(155,123,255,.48);
+  background: rgba(91,75,160,.18);
+  transform: translateY(-1px);
+}
