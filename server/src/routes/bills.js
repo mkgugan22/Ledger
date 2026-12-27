@@ -16,7 +16,7 @@ router.post("/", validateBody(billSchema), asyncHandler(async (req, res) => {
 }));
 
 router.put("/:id", validateBody(billUpdateSchema), asyncHandler(async (req, res) => {
-  const doc = await Bill.findOneAndUpdate({ _id: req.params.id, user: req.userId }, req.body, { new: true, runValidators: true }).lean();
+  const doc = await Bill.findOneAndUpdate({ _id: req.params.id, user: req.userId }, req.body, { returnDocument: "after", runValidators: true }).lean();
   if (!doc) return res.status(404).json({ error: "Bill not found" });
   res.json(doc);
 }));

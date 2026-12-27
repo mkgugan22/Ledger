@@ -54,7 +54,7 @@ export class MongoRateLimitStore {
       doc = await RateLimitCounter.findOneAndUpdate(
         { key: this.keyFor(key) },
         pipeline,
-        { upsert: true, new: true },
+        { upsert: true, returnDocument: "after", updatePipeline: true },
       ).lean();
     } catch (error) {
       // Two app instances can race to create the very first counter. The
@@ -63,7 +63,7 @@ export class MongoRateLimitStore {
       doc = await RateLimitCounter.findOneAndUpdate(
         { key: this.keyFor(key) },
         pipeline,
-        { new: true },
+        { returnDocument: "after", updatePipeline: true },
       ).lean();
       if (!doc) return this.increment(key);
     }

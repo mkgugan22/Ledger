@@ -1,0 +1,155 @@
+name: Phase 1 Dependency Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/phase1-stabilization
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "server/package.json"
+      - "server/package-lock.json"
+      - "server/src/**"
+      - "server/test/**"
+      - "client/package.json"
+      - "client/package-lock.json"
+      - "client/src/**"
+      - ".github/workflows/phase1-audit.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ledger-phase1-audit
+  cancel-in-progress: true
+
+jobs:
+  dependency-audit:
+    name: Synchronize, audit and verify dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated Phase 1 branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Refresh root lockfile with non-breaking security fixes
+        run: npm audit fix --package-lock-only
+
+      - name: Verify clean root installation
+        run: npm ci
+
+      - name: Audit root dependencies
+        continue-on-error: true
+        run: npm audit --json > audit-root.json
+
+      - name: Synchronize and remediate server dependencies without major upgrades
+        working-directory: server
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit
+          npm audit fix
+
+      - name: Verify clean server installation
+        working-directory: server
+        run: npm ci
+
+      - name: Audit server dependencies
+        working-directory: server
+        continue-on-error: true
+        run: npm audit --json > ../audit-server.json
+
+      - name: Synchronize and remediate client dependencies without major upgrades
+        working-directory: client
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit
+          npm audit fix
+
+      - name: Verify clean client installation
+        working-directory: client
+        run: npm ci
+
+      - name: Audit client dependencies
+        working-directory: client
+        continue-on-error: true
+        run: npm audit --json > ../audit-client.json
+
+      - name: Run existing application tests
+        run: npm test
+
+      - name: Run existing frontend lint
+        run: npm run lint
+
+      - name: Build frontend
+        run: npm run build:client
+
+      - name: Print vulnerability summaries and enforce high-severity threshold
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const summary = [];
+          let blocking = 0;
+          for (const name of ['root', 'server', 'client']) {
+            const file = `audit-${name}.json`;
+            if (!fs.existsSync(file)) {
+              const line = `- **${name}**: audit report not generated`;
+              console.log(line);
+              summary.push(line);
+              blocking++;
+              continue;
+            }
+            try {
+              const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+              const v = report.metadata?.vulnerabilities ?? {};
+              const line = `- **${name}**: total=${v.total ?? 0}, low=${v.low ?? 0}, moderate=${v.moderate ?? 0}, high=${v.high ?? 0}, critical=${v.critical ?? 0}`;
+              console.log(line);
+              summary.push(line);
+              blocking += (v.high ?? 0) + (v.critical ?? 0);
+            } catch {
+              const line = `- **${name}**: audit output could not be parsed`;
+              console.log(line);
+              summary.push(line);
+              blocking++;
+            }
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## Dependency audit\n\n' + summary.join('\n') + '\n');
+          if (blocking > 0) {
+            console.error(`Found ${blocking} high/critical dependency advisories; lockfiles will not be committed.`);
+            process.exitCode = 1;
+          }
+          NODE
+
+      - name: Upload audit reports and candidate lockfiles
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledger-phase1-audit-evidence
+          path: |
+            audit-*.json
+            package-lock.json
+            server/package-lock.json
+            client/package-lock.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit verified lockfile updates to this feature branch
+        if: success()
+        run: |
+          if git diff --quiet -- package-lock.json server/package-lock.json client/package-lock.json; then
+            echo "All dependency lockfiles are already synchronized and patched."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json server/package-lock.json client/package-lock.json
+          git commit -m "chore(deps): patch vulnerable dependencies and sync lockfiles"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

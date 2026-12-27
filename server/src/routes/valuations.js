@@ -25,7 +25,7 @@ router.post(
     const doc = await Valuation.findOneAndUpdate(
       { user: req.userId, month, instrument },
       { user: req.userId, month, instrument, value },
-      { new: true, upsert: true, runValidators: true }
+      { returnDocument: "after", upsert: true, runValidators: true }
     );
     res.status(201).json(doc);
   })

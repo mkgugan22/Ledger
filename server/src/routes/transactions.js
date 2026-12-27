@@ -236,7 +236,7 @@ router.put(
         recurring,
         frequency,
       },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
     if (!doc) return res.status(404).json({ error: "Entry not found" });
     res.json(doc);
