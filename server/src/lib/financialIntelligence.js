@@ -54,12 +54,12 @@ export function forecastMonthlyCashFlow(transactions, endMonth, horizon = 3, his
   return { basedOnMonths: observed.length, history, forecasts, methodology: "Historical monthly mean with one-standard-deviation range; not a guarantee." };
 }
 
-export function calculateFinancialHealth(transactions, month, liquidSavings = 0, monthlyEssentialExpenses = null) {
+export function calculateFinancialHealth(transactions, month, liquidSavings = null, monthlyEssentialExpenses = null) {
   const summary = calculateMonthlySummary(transactions, month);
   const expenseBase = monthlyEssentialExpenses === null
     ? sum(transactions.filter((row) => row.month === month && row.mode === "Needs"))
     : Math.max(0, Number(monthlyEssentialExpenses) || 0);
-  const runway = expenseBase > 0 ? Math.max(0, Number(liquidSavings) || 0) / expenseBase : null;
+  const runway = liquidSavings !== null && expenseBase > 0 ? Math.max(0, Number(liquidSavings) || 0) / expenseBase : null;
   const savingsRateScore = summary.savingsRate === null ? null : Math.min(100, Math.max(0, summary.savingsRate * 2));
   const expenseScore = summary.expenseRatio === null ? null : Math.min(100, Math.max(0, 100 - summary.expenseRatio));
   const runwayScore = runway === null ? null : Math.min(100, runway / 6 * 100);
@@ -70,7 +70,7 @@ export function calculateFinancialHealth(transactions, month, liquidSavings = 0,
     metrics: {
       savingsRate: summary.savingsRate, expenseRatio: summary.expenseRatio,
       emergencyRunwayMonths: runway === null ? null : round(runway, 1),
-      liquidSavingsProvided: round(Number(liquidSavings) || 0),
+      liquidSavingsProvided: liquidSavings === null ? null : round(Number(liquidSavings) || 0),
     },
     scoreBreakdown: { savingsRate: savingsRateScore, expenseRatio: expenseScore, emergencyRunway: runwayScore },
     disclaimer: "An educational snapshot based only on records and liquid savings supplied to Ledger; not a credit score or financial advice.",
