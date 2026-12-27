@@ -64,7 +64,7 @@ export default function PremiumLedgerCompanion({
           <path d="M90 26V15" stroke="#AABDE2" strokeWidth="5" strokeLinecap="round" />
           <circle cx="90" cy="11" r="7" fill={`url(#${uid}-accent)`} />
           <path d="M52 65L39 76L43 99L58 103M128 65L141 76L137 99L122 103" fill={`url(#${uid}-shell)`} stroke="#9DB1D7" strokeWidth="3" strokeLinejoin="round" />
-          <rect x="45" y="29" width="90" height="79" rx="28" fill="url(#plc-shell)" stroke="#FFFFFF" strokeWidth="2.5" />
+          <rect x="45" y="29" width="90" height="79" rx="28" fill={`url(#${uid}-shell)`} stroke="#FFFFFF" strokeWidth="2.5" />
           <rect x="53" y="38" width="74" height="58" rx="20" fill={`url(#${uid}-face)`} stroke="#8DA6D2" strokeWidth="2" />
           <path className="plc-brow plc-brow--left" d="M68 53Q77 48 84 53" />
           <path className="plc-brow plc-brow--right" d="M96 53Q104 48 112 53" />
@@ -77,12 +77,12 @@ export default function PremiumLedgerCompanion({
           <path className="plc-mouth" d="M78 82Q90 89 102 82" fill="none" stroke="#9BEAF3" strokeWidth="3.5" strokeLinecap="round" />
           <path d="M67 111L67 121Q90 132 113 121L113 111" fill="#C5D6F0" stroke="#A5B9DD" strokeWidth="2" />
           <rect x="54" y="119" width="72" height="52" rx="20" fill={`url(#${uid}-body)`} stroke="#FFFFFF" strokeWidth="2" />
-          <rect x="32" y="126" width="19" height="38" rx="9.5" fill="url(#plc-shell)" stroke="#A8B9DA" strokeWidth="2" />
-          <rect x="129" y="126" width="19" height="38" rx="9.5" fill="url(#plc-shell)" stroke="#A8B9DA" strokeWidth="2" />
+          <rect x="32" y="126" width="19" height="38" rx="9.5" fill={`url(#${uid}-shell)`} stroke="#A8B9DA" strokeWidth="2" />
+          <rect x="129" y="126" width="19" height="38" rx="9.5" fill={`url(#${uid}-shell)`} stroke="#A8B9DA" strokeWidth="2" />
           <circle cx="41.5" cy="166" r="8" fill="#D9E5F8" stroke="#A8B9DA" strokeWidth="2" />
           <circle cx="138.5" cy="166" r="8" fill="#D9E5F8" stroke="#A8B9DA" strokeWidth="2" />
           <rect x="70" y="132" width="40" height="25" rx="9" fill="#172C4A" />
-          <path d="M80 144H100M90 137V151" stroke="url(#plc-accent)" strokeWidth="3" strokeLinecap="round" />
+          <path d="M80 144H100M90 137V151" stroke={`url(#${uid}-accent)`} strokeWidth="3" strokeLinecap="round" />
         </g>
         <g className="plc-sparkles" fill={`url(#${uid}-accent)`}>
           <path d="M25 43L28 52L37 55L28 58L25 67L22 58L13 55L22 52Z" />
