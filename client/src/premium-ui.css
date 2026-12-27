@@ -182,3 +182,68 @@
   background: rgba(91,75,160,.18);
   transform: translateY(-1px);
 }
+
+/* Shared controls used by entries, budgets, savings, SIP, bonds and obligations. */
+:root[data-theme="dark"] .form-control,
+:root[data-theme="dark"] .form-select,
+:root[data-theme="dark"] .input-group-text {
+  color: #EAF1FF;
+  background-color: #0D1D34;
+  border-color: rgba(156,180,222,.2);
+}
+:root[data-theme="dark"] .form-control::placeholder { color: #8292AE; }
+:root[data-theme="dark"] .form-control:focus,
+:root[data-theme="dark"] .form-select:focus {
+  border-color: rgba(155,123,255,.72);
+  box-shadow: 0 0 0 .22rem rgba(155,123,255,.15);
+}
+:root[data-theme="dark"] .table > :not(caption) > * > * {
+  border-bottom-color: rgba(156,180,222,.13);
+}
+:root[data-theme="dark"] .table thead th {
+  color: #AAB9D2;
+  border-bottom-color: rgba(156,180,222,.22) !important;
+}
+:root[data-theme="dark"] .table tbody tr:hover > * {
+  background-color: rgba(155,123,255,.055);
+}
+:root[data-theme="dark"] .btn-primary {
+  border-color: transparent;
+  background: linear-gradient(120deg, #A98CFF, #6F79E9);
+  color: #10172A;
+  font-weight: 650;
+}
+:root[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(120deg, #BBA5FF, #7C8CF4);
+  color: #10172A;
+  box-shadow: 0 8px 22px rgba(117,101,226,.22);
+}
+:root[data-theme="dark"] .btn-outline-secondary {
+  color: #C2CEE2;
+  border-color: rgba(156,180,222,.24);
+}
+:root[data-theme="dark"] .btn-outline-secondary:hover:not(:disabled) {
+  color: #FFFFFF;
+  background: rgba(155,123,255,.14);
+  border-color: rgba(155,123,255,.42);
+}
+:root[data-theme="dark"] .alert {
+  border-radius: .9rem;
+  border-color: rgba(156,180,222,.16);
+  background: rgba(16,34,58,.92);
+  color: #EAF1FF;
+}
+:root[data-theme="dark"] .modal-content {
+  border: 1px solid rgba(156,180,222,.18);
+  border-radius: 1.2rem;
+  background: linear-gradient(145deg,#142744,#0D1B31);
+  color: #ECF2FF;
+  box-shadow: 0 28px 80px rgba(0,0,0,.4);
+}
+:root[data-theme="dark"] .dropdown-menu {
+  border: 1px solid rgba(156,180,222,.18);
+  background: #10213A;
+  box-shadow: 0 16px 40px rgba(0,0,0,.3);
+}
+:root[data-theme="dark"] .dropdown-item { color: #DCE6F7; }
+:root[data-theme="dark"] .dropdown-item:hover { color: #FFFFFF; background: rgba(155,123,255,.14); }
