@@ -23,6 +23,7 @@ import { apiRateLimit } from "./middleware/rateLimit.js";
 import aiRouter from "./routes/ai.js";
 import aiShareRouter from "./routes/aiShare.js";
 import insightsRouter from "./routes/insights.js";
+import productivityRouter from "./routes/productivity.js";
 import { aiRateLimit, aiShareReadRateLimit } from "./middleware/rateLimit.js";
 
 // Builds and returns the configured Express app without connecting to a
@@ -119,6 +120,7 @@ export function createApp() {
   app.use(apiRateLimit);
   app.use("/api/bootstrap", bootstrapRouter);
   app.use("/api/insights", insightsRouter);
+  app.use("/api/productivity", productivityRouter);
   app.use("/api/export", exportRouter);
   app.use("/api/market", marketRouter);
   app.use("/api/transactions", transactionsRouter);
