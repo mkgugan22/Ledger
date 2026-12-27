@@ -17,6 +17,7 @@ import {
   resetPasswordSchema,
 } from "../middleware/authSchemas.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { createRecoveryCodes, decryptMfaSecret, encryptMfaSecret, generateMfaSecret, hashRecoveryCode, verifyTotp } from "../services/mfa.js";
 import {
   buildAuthActionUrl,
   escapeEmailHtml,
@@ -128,7 +129,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const { email, password } = req.body;
     const user = await User.findOne({ email: email.toLowerCase().trim() })
-      .select("+passwordHash tokenVersion emailVerified productTourCompletedAt");
+      .select("+passwordHash tokenVersion emailVerified productTourCompletedAt mfaEnabled +mfaSecretEncrypted +mfaRecoveryCodeHashes");
     const passwordMatches = await bcrypt.compare(password, user?.passwordHash || DUMMY_PASSWORD_HASH);
     if (!user || !passwordMatches) {
       return res.status(401).json({ error: "Invalid email or password." });
@@ -139,11 +140,72 @@ router.post(
         code: "EMAIL_VERIFICATION_REQUIRED",
       });
     }
+    if (user.mfaEnabled) {
+      if (!req.body.mfaCode) return res.status(401).json({ error: "Enter your authenticator code to continue.", code: "MFA_REQUIRED" });
+      let valid = false;
+      try { valid = verifyTotp(decryptMfaSecret(user.mfaSecretEncrypted), req.body.mfaCode); } catch { valid = false; }
+      if (!valid) {
+        const recoveryHash = hashRecoveryCode(req.body.mfaCode);
+        const consumed = await User.findOneAndUpdate(
+          { _id: user._id, mfaRecoveryCodeHashes: recoveryHash },
+          { $pull: { mfaRecoveryCodeHashes: recoveryHash } },
+          { returnDocument: "after" },
+        );
+        if (!consumed) return res.status(401).json({ error: "Invalid authenticator or recovery code.", code: "MFA_INVALID" });
+      }
+    }
     await claimLegacyRecords(user._id);
     issueSession(res, user);
     res.json({ user: { id: user._id, name: user.name, email: user.email, productTourCompletedAt: user.productTourCompletedAt || null } });
   })
 );
+
+
+router.post("/mfa/setup", requireAuth, asyncHandler(async (req, res) => {
+  const user = await User.findById(req.userId).select("mfaEnabled +mfaPendingSecretEncrypted");
+  if (!user) return res.status(404).json({ error: "User not found." });
+  if (user.mfaEnabled) return res.status(409).json({ error: "Multi-factor authentication is already enabled." });
+  const secret = generateMfaSecret();
+  user.mfaPendingSecretEncrypted = encryptMfaSecret(secret);
+  await user.save();
+  const label = encodeURIComponent(`Ledger:${user.email || req.userId}`);
+  const issuer = encodeURIComponent("Ledger");
+  res.json({ secret, otpauthUrl: `otpauth://totp/${label}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`, message: "Add this account to your authenticator app, then verify a current code to enable MFA." });
+}));
+
+router.post("/mfa/enable", requireAuth, asyncHandler(async (req, res) => {
+  const code = String(req.body?.code || "").trim();
+  if (!/^\d{6}$/.test(code)) return res.status(400).json({ error: "Enter the six-digit authenticator code." });
+  const user = await User.findById(req.userId).select("+mfaPendingSecretEncrypted");
+  if (!user?.mfaPendingSecretEncrypted) return res.status(409).json({ error: "Start MFA setup before enabling it." });
+  let secret;
+  try { secret = decryptMfaSecret(user.mfaPendingSecretEncrypted); } catch {
+    return res.status(503).json({ error: "MFA encryption is unavailable. Contact support before retrying." });
+  }
+  if (!verifyTotp(secret, code)) return res.status(400).json({ error: "The authenticator code is invalid or expired." });
+  const recovery = createRecoveryCodes();
+  user.mfaEnabled = true;
+  user.mfaSecretEncrypted = user.mfaPendingSecretEncrypted;
+  user.mfaPendingSecretEncrypted = undefined;
+  user.mfaRecoveryCodeHashes = recovery.hashes;
+  await user.save();
+  res.json({ enabled: true, recoveryCodes: recovery.codes, message: "Save these recovery codes securely. They are shown only once." });
+}));
+
+router.post("/mfa/disable", requireAuth, asyncHandler(async (req, res) => {
+  const code = String(req.body?.code || "").trim();
+  const user = await User.findById(req.userId).select("+mfaSecretEncrypted +mfaRecoveryCodeHashes");
+  if (!user?.mfaEnabled) return res.status(409).json({ error: "Multi-factor authentication is not enabled." });
+  let valid = false;
+  try { valid = verifyTotp(decryptMfaSecret(user.mfaSecretEncrypted), code); } catch { valid = false; }
+  if (!valid) return res.status(401).json({ error: "A valid authenticator code is required to disable MFA." });
+  user.mfaEnabled = false;
+  user.mfaSecretEncrypted = undefined;
+  user.mfaPendingSecretEncrypted = undefined;
+  user.mfaRecoveryCodeHashes = [];
+  await user.save();
+  res.json({ enabled: false });
+}));
 
 router.post(
   "/verify-email",
