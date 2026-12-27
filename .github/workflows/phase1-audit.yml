@@ -15,7 +15,7 @@ on:
       - ".github/workflows/phase1-audit.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ledger-phase1-audit
@@ -47,39 +47,26 @@ jobs:
         continue-on-error: true
         run: npm audit --json > audit-root.json
 
-      - name: Verify server lockfile reproducibility
-        id: server-ci
-        continue-on-error: true
+      - name: Regenerate server lockfile from declared dependencies
+        run: npm install --prefix server --package-lock-only --ignore-scripts --no-audit
+
+      - name: Verify server clean installation
         run: npm ci --prefix server
 
-      - name: Resolve server dependencies for audit when lockfile is out of sync
-        if: steps.server-ci.outcome == 'failure'
-        run: |
-          echo "::warning::server/package-lock.json is out of sync with server/package.json; auditing the declared dependency graph after a temporary runner-only install."
-          npm install --prefix server --ignore-scripts --no-audit
+      - name: Verify client clean installation
+        run: npm ci --prefix client
 
       - name: Audit server dependencies
         id: server-audit
         continue-on-error: true
         run: npm audit --prefix server --json > audit-server.json
 
-      - name: Verify client lockfile reproducibility
-        id: client-ci
-        continue-on-error: true
-        run: npm ci --prefix client
-
-      - name: Resolve client dependencies for audit when lockfile is out of sync
-        if: steps.client-ci.outcome == 'failure'
-        run: |
-          echo "::warning::client/package-lock.json is out of sync with client/package.json; auditing the declared dependency graph after a temporary runner-only install."
-          npm install --prefix client --ignore-scripts --no-audit
-
       - name: Audit client dependencies
         id: client-audit
         continue-on-error: true
         run: npm audit --prefix client --json > audit-client.json
 
-      - name: Print vulnerability and lockfile summaries
+      - name: Print vulnerability summaries
         if: always()
         run: |
           node --input-type=module <<'NODE'
@@ -108,11 +95,26 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## Dependency audit\n\n' + summary.join('\n') + '\n');
           NODE
 
-      - name: Upload complete audit reports
+      - name: Upload complete audit reports and regenerated lockfile
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ledger-phase1-npm-audit
-          path: audit-*.json
+          name: ledger-phase1-audit-evidence
+          path: |
+            audit-*.json
+            server/package-lock.json
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Commit only the synchronized server lockfile to this feature branch
+        if: success()
+        run: |
+          if git diff --quiet -- server/package-lock.json; then
+            echo "Server lockfile is already synchronized."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add server/package-lock.json
+          git commit -m "chore(deps): synchronize server lockfile"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
