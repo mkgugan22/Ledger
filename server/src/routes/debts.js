@@ -16,7 +16,7 @@ router.post("/", validateBody(debtSchema), asyncHandler(async (req, res) => {
 }));
 
 router.put("/:id", validateBody(debtUpdateSchema), asyncHandler(async (req, res) => {
-  const doc = await Debt.findOneAndUpdate({ _id: req.params.id, user: req.userId }, req.body, { new: true, runValidators: true }).lean();
+  const doc = await Debt.findOneAndUpdate({ _id: req.params.id, user: req.userId }, req.body, { returnDocument: "after", runValidators: true }).lean();
   if (!doc) return res.status(404).json({ error: "Debt not found" });
   res.json(doc);
 }));
