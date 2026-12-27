@@ -5,7 +5,7 @@ export default function LedgerAssistantAvatar({ thinking = false, mood, size = "
   return (
     <PremiumLedgerCompanion
       mood={resolvedMood}
-      size={size === "small" ? "small" : "regular"}
+      size={size === "small" ? "small" : "avatar"}
     />
   );
 }
