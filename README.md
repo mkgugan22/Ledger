@@ -40,6 +40,7 @@ The interface is organized like a modern digital ledger: month-based records and
 - Optionally upload a text-based PDF payslip (up to 5 MB) to suggest income fields. Review and edit the suggestion before saving; uploading a payslip does not submit an entry.
 - Browse entries by month and mode, edit them, or delete them with a five-second Undo window.
 - Import and export transactions as CSV. The export includes mode, type, amount, dates, account and merchant details, notes, and recurring metadata.
+- Download a full account backup as a single JSON file (entries, valuations, investments, bonds, budgets, debts, and bills) from the All Entries page. This is a read-only snapshot for the user's own records; it does not change anything in the app.
 - Generate entries from recurring templates for a selected month. Generated records are linked to their source template so the same template is not generated twice for that month.
 
 ### Budgets and savings
@@ -269,6 +270,7 @@ Application routes are prefixed with `/api`. Unless noted as public, application
 | Transactions | `GET/POST /transactions`, `PUT/DELETE /transactions/:id` | List, create, edit, and delete ledger entries |
 | Recurring transactions | `POST /transactions/generate-recurring` | Generate entries from recurring templates for a requested month |
 | CSV | `POST /transactions/import`, `GET /transactions/export` | Import or download transactions |
+| Backup | `GET /export/backup` | Download every one of the signed-in user's records as a single JSON file |
 | Receipts | `POST/GET /transactions/:id/receipts`, `GET /transactions/:id/receipts/:receiptId` | Attach, list, and retrieve transaction receipts |
 | Valuations | `GET/POST /valuations`, `DELETE /valuations/:id` | Read, upsert, or remove instrument valuations |
 | Investments | `GET/POST /investments`, `PUT/DELETE /investments/:id` | Manage contributions and portfolio status records |

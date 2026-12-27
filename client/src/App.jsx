@@ -32,6 +32,7 @@ import {
   upsertValuation,
   generateRecurringTransactions,
   exportTransactionsCSV,
+  exportFullBackup,
   importTransactionsCSV,
   upsertBudget,
   removeBudget,
@@ -266,6 +267,9 @@ export default function App() {
   }, []);
 
   const exportCSV = useCallback(() => exportTransactionsCSV(), []);
+  // A full JSON snapshot of every saved record, for the user's own backup.
+  // Purely additive: nothing else reads or depends on this.
+  const exportBackup = useCallback(() => exportFullBackup(), []);
 
   const importCSV = useCallback(async (csvText) => {
     const result = await importTransactionsCSV(csvText);
@@ -359,7 +363,7 @@ export default function App() {
     selectedMonth, setSelectedMonth, defaultMonth: selectedMonth, allMonths, totals, monthTx, transactions, investments, bonds,
     categoryChartData, typeHints, valuations, instrumentNames, trendData,
     addTransaction, updateTransaction, deleteTransaction, addValuation, deleteValuation,
-    generateRecurring, exportCSV, importCSV,
+    generateRecurring, exportCSV, exportBackup, importCSV,
     monthBudgets, addBudget, deleteBudget, alerts, debts, bills,
   };
 

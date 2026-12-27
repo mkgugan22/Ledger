@@ -59,6 +59,29 @@ function collection(body) {
   throw new Error("The server returned an invalid list response.");
 }
 
+// Shared by every "download this as a file" export helper: fetch with
+// credentials, surface server errors the same way `request()` does, then
+// save the blob under the given filename without navigating away. Behavior
+// is unchanged from the original inline exportTransactionsCSV() — this just
+// lets exportFullBackup() reuse the same logic instead of duplicating it.
+async function downloadFile(path, filename) {
+  const res = await fetch(`${API_URL}${path}`, { credentials: "include" });
+  if (!res.ok) {
+    if (res.status === 401) window.dispatchEvent(new Event("ledger:session-expired"));
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Export failed (${res.status})`);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 export const fetchTransactions = async () => collection(await request("/transactions")).map(withId);
 export const createTransaction = async (data) => withId(await request("/transactions", { method: "POST", body: JSON.stringify(data) }));
 export const editTransaction = async (id, data) => withId(await request(`/transactions/${id}`, { method: "PUT", body: JSON.stringify(data) }));
@@ -92,22 +115,16 @@ export const generateRecurringTransactions = async (month) => {
   return { ...result, created: result.created.map(withId) };
 };
 
-export async function exportTransactionsCSV() {
-  const res = await fetch(`${API_URL}/transactions/export`, { credentials: "include" });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || `Export failed (${res.status})`);
-  }
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `ledger-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
+export const exportTransactionsCSV = () =>
+  downloadFile("/transactions/export", `ledger-transactions-${new Date().toISOString().slice(0, 10)}.csv`);
+
+// Downloads a single JSON file containing every one of the signed-in
+// user's records (transactions, valuations, investments, bonds, budgets,
+// debts, and bills) — a full account backup the user can keep for
+// themselves. Purely additive and read-only: it does not change anything
+// in the app, and existing export/import flows are untouched.
+export const exportFullBackup = () =>
+  downloadFile("/export/backup", `ledger-backup-${new Date().toISOString().slice(0, 10)}.json`);
 
 export const importTransactionsCSV = (csvText) =>
   request("/transactions/import", { method: "POST", body: JSON.stringify({ csv: csvText }) });
