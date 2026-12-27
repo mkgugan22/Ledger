@@ -25,6 +25,7 @@ import aiShareRouter from "./routes/aiShare.js";
 import insightsRouter from "./routes/insights.js";
 import productivityRouter from "./routes/productivity.js";
 import opsRouter from "./routes/ops.js";
+import jobsRouter from "./routes/jobs.js";
 import { recordApiRequest } from "./lib/apiMetrics.js";
 import { aiRateLimit, aiShareReadRateLimit } from "./middleware/rateLimit.js";
 
@@ -125,6 +126,7 @@ export function createApp() {
   app.use("/api/insights", insightsRouter);
   app.use("/api/productivity", productivityRouter);
   app.use("/api/ops", opsRouter);
+  app.use("/api/jobs", jobsRouter);
   app.use("/api/export", exportRouter);
   app.use("/api/market", marketRouter);
   app.use("/api/transactions", transactionsRouter);
