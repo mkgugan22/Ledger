@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Card, Table, Form, Button, Spinner } from "react-bootstrap";
-import { Trash2, Pencil, Check, X, Repeat, Download, Upload, RefreshCw } from "lucide-react";
+import { Trash2, Pencil, Check, X, Repeat, Download, Upload, RefreshCw, HardDriveDownload } from "lucide-react";
 import PageHeader from "../shared/PageHeader.jsx";
 import MonthPicker from "../shared/MonthPicker.jsx";
 import EmptyState from "../shared/EmptyState.jsx";
@@ -18,6 +18,7 @@ export default function Entries({
   deleteTransaction,
   generateRecurring,
   exportCSV,
+  exportBackup,
   importCSV,
 }) {
   // The dashboard's KPI cards link here with ?mode=Needs etc. Anything else
@@ -31,6 +32,7 @@ export default function Entries({
   const [draft, setDraft] = useState({});
   const [generating, setGenerating] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const fileInputRef = useRef(null);
 
@@ -107,6 +109,20 @@ export default function Entries({
     }
   }
 
+  async function handleBackup() {
+    if (!exportBackup) return;
+    setBackingUp(true);
+    setStatusMsg("");
+    try {
+      await exportBackup();
+      setStatusMsg("Full backup downloaded — it includes every saved record (entries, budgets, savings, investments, bonds, debts, and bills).");
+    } catch (err) {
+      setStatusMsg(`Couldn't create a backup (${err.message}).`);
+    } finally {
+      setBackingUp(false);
+    }
+  }
+
   return (
     <div>
       <PageHeader
@@ -140,6 +156,12 @@ export default function Entries({
               </Button>
               <Form.Control ref={fileInputRef} type="file" accept=".csv,text/csv" onChange={handleImportFile} className="d-none" />
             </>
+          )}
+          {exportBackup && (
+            <Button size="sm" variant="outline-secondary" onClick={handleBackup} disabled={backingUp} title="Download every saved record — entries, budgets, savings, investments, bonds, debts, and bills — as one JSON file">
+              {backingUp ? <Spinner size="sm" animation="border" className="me-1" /> : <HardDriveDownload size={14} className="me-1" />}
+              Full backup (JSON)
+            </Button>
           )}
         </div>
       </div>
