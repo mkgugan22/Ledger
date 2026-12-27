@@ -33,7 +33,7 @@ router.get(
       if (req.query.to) filter.month.$lte = String(req.query.to);
     }
     if (req.query.mode) filter.mode = req.query.mode;
-    const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&");
+    const regexSpecial = new Set([".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\"]);\n    const escapeRegex = (value) => value.split("").map((character) => regexSpecial.has(character) ? "\\" + character : character).join("");
     if (req.query.category) filter.type = new RegExp(escapeRegex(req.query.category), "i");
     if (req.query.q) {
       const pattern = new RegExp(escapeRegex(req.query.q), "i");
