@@ -89,3 +89,33 @@ The global Auto-SIP scan uses a renewable MongoDB lease so only one API instance
 - Receipt uploads and PDF parsing are restricted by supported type and payload size.
 - The Auto-SIP job writes ledger records only; it does not place investment orders.
 - Retain MongoDB backups and test restoration procedures before running any data migration.
+
+## Financial intelligence, productivity, operations and MFA
+
+The following routes are available on the phase 2–5 feature branch:
+
+| Area | Endpoint | Purpose |
+| --- | --- | --- |
+| Financial intelligence | `GET /insights/overview?month=YYYY-MM` | Monthly totals, historical cash-flow forecast, transparent health score, spending anomalies, investment snapshot analytics, budget and obligation summary |
+| Financial intelligence | `GET /insights/personalized?month=YYYY-MM` | Rules-based observations from the user's own saved records |
+| Monthly reporting | `GET /insights/monthly-report?month=YYYY-MM` | Category-level monthly report data |
+| Tax organization | `GET /insights/tax-summary?year=YYYY` | Recorded income/expense categories and investment snapshots; not a tax calculation |
+| Global search | `GET /productivity/search?q=...` | User-scoped search across transactions, investments, bills and debts |
+| Notifications | `GET /productivity/notifications` | Derived due-bill and exceeded-budget notifications |
+| Background reports | `POST /jobs/monthly-report`, `GET /jobs/:id` | Queue and inspect a monthly report job |
+| Operations | `GET /ops/metrics` | Authenticated per-process API latency, counts and memory metrics |
+| MFA | `POST /auth/mfa/setup`, `POST /auth/mfa/enable`, `POST /auth/mfa/disable` | Optional authenticator-based TOTP MFA and one-time recovery codes |
+
+### MFA configuration
+
+Before enabling MFA, configure `MFA_ENCRYPTION_KEY` as a dedicated 32-byte key (64 hexadecimal characters or base64 decoding to 32 bytes). Keep the same key across every API instance and store it only in the hosting secret manager. Do not rotate it without a planned re-encryption/migration of existing MFA secrets. Recovery codes are hashed and consumed once. Users must save the recovery codes when they are shown; Ledger does not display them again.
+
+### Background jobs
+
+The queue uses MongoDB documents, atomic job claiming and expiring worker leases. Set `LEDGER_JOBS_ENABLED=true` only on a dedicated worker process or a deliberately selected API instance. For multi-instance deployments, use a dedicated worker deployment and verify MongoDB indexes before enabling it. Failed jobs use bounded exponential retry. The initial supported job type is a monthly report.
+
+### Calculation limitations
+
+Forecasts use a historical monthly mean and a one-standard-deviation range. Spending anomaly detection compares a category's current total with its recent median and requires a minimum absolute increase. Financial health scoring reports its component values and returns an insufficient-data state where appropriate; emergency runway is omitted unless liquid savings are explicitly supplied. Investment analytics use the latest saved Status snapshot per fund where available and do not claim XIRR. Tax organization output is not a tax return or tax liability estimate.
+
+Operational metrics are in-memory and per process. They reset on restart and are not aggregated across instances; production monitoring still requires an external metrics backend.
