@@ -28,11 +28,10 @@ router.get("/overview", asyncHandler(async (req, res) => {
   const planned = budgets.reduce((total, item) => total + (Number(item.plannedAmount) || 0), 0);
   const actual = transactions.filter((item) => item.month === month && ["Needs", "Spending"].includes(item.mode)).reduce((total, item) => total + (Number(item.amount) || 0), 0);
   const nextMonthBills = bills.filter((bill) => bill.dueDate?.slice(0, 7) === month);
-  const liquidSavings = transactions.filter((item) => item.mode === "Savings" && item.month <= month).reduce((total, item) => total + (Number(item.amount) || 0), 0);
   res.json({
     summary,
     forecast: forecastMonthlyCashFlow(transactions, month, boundedInt(req.query.horizon, 3, 1, 12), boundedInt(req.query.history, 6, 3, 24)),
-    health: calculateFinancialHealth(transactions, month, liquidSavings),
+    health: calculateFinancialHealth(transactions, month),
     anomalies: detectSpendingAnomalies(transactions, month, boundedInt(req.query.history, 6, 3, 24)),
     investments: analyzeInvestments(investments),
     budget: { planned, actual, remaining: planned - actual, utilizationPct: planned > 0 ? Math.round(actual / planned * 10000) / 100 : null },
