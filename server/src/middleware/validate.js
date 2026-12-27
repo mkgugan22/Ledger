@@ -192,9 +192,20 @@ export const transactionListQuerySchema = z.object({
   month: monthSchema.optional(),
   from: monthSchema.optional(),
   to: monthSchema.optional(),
+  mode: z.enum(["Income", "Needs", "Savings", "Spending"]).optional(),
+  category: z.string().trim().max(120).optional(),
+  q: z.string().trim().max(80).optional(),
+  dateFrom: dateSchema.optional(),
+  dateTo: dateSchema.optional(),
+  minAmount: z.coerce.number().min(0).optional(),
+  maxAmount: z.coerce.number().min(0).optional(),
   page: pageSchema.optional(),
   limit: limitSchema.optional(),
-}).strict().refine((value) => !(value.month && (value.from || value.to)), { message: "Use month or from/to, not both." }).refine((value) => !value.from || !value.to || value.from <= value.to, { message: "from must not be after to." });
+}).strict()
+  .refine((value) => !(value.month && (value.from || value.to)), { message: "Use month or from/to, not both." })
+  .refine((value) => !value.from || !value.to || value.from <= value.to, { message: "from must not be after to." })
+  .refine((value) => !value.dateFrom || !value.dateTo || value.dateFrom <= value.dateTo, { message: "dateFrom must not be after dateTo." })
+  .refine((value) => value.minAmount === undefined || value.maxAmount === undefined || value.minAmount <= value.maxAmount, { message: "minAmount must not exceed maxAmount." });
 
 export const investmentListQuerySchema = z.object({
   page: pageSchema.optional(),
