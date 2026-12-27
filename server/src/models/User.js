@@ -14,7 +14,11 @@ const userSchema = new mongoose.Schema({
   // Incrementing this value invalidates JWT cookies issued before the change.
   tokenVersion: { type: Number, default: 0, min: 0 },
   // Null means the user has not finished or skipped the introductory tour.
-  productTourCompletedAt: { type: Date, default: null }
+  productTourCompletedAt: { type: Date, default: null },
+  mfaEnabled: { type: Boolean, default: false },
+  mfaSecretEncrypted: { type: String, select: false },
+  mfaPendingSecretEncrypted: { type: String, select: false },
+  mfaRecoveryCodeHashes: { type: [String], default: [], select: false }
 }, { timestamps: true });
 
 export default mongoose.model("User", userSchema);
