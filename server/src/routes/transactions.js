@@ -33,34 +33,15 @@ router.get(
       if (req.query.to) filter.month.$lte = String(req.query.to);
     }
     if (req.query.mode) filter.mode = req.query.mode;
-    const regexSpecial = new Set([".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\"]);\n    const escapeRegex = (value) => value.split("").map((character) => regexSpecial.has(character) ? "\\" + character : character).join("");
+    const regexSpecial = new Set([".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\"]);
+    const escapeRegex = (value) =>
+      value
+        .split("")
+        .map((character) => (regexSpecial.has(character) ? "\\" + character : character))
+        .join("");
     if (req.query.category) filter.type = new RegExp(escapeRegex(req.query.category), "i");
     if (req.query.q) {
       const pattern = new RegExp(escapeRegex(req.query.q), "i");
-      filter.$or = [{ type: pattern }, { merchant: pattern }, { account: pattern }, { note: pattern }];
-    }
-    if (req.query.dateFrom || req.query.dateTo) {
-      filter.date = {};
-      if (req.query.dateFrom) filter.date.$gte = req.query.dateFrom;
-      if (req.query.dateTo) filter.date.$lte = req.query.dateTo;
-    }
-    if (req.query.minAmount !== undefined || req.query.maxAmount !== undefined) {
-      filter.amount = {};
-      if (req.query.minAmount !== undefined) filter.amount.$gte = req.query.minAmount;
-      if (req.query.maxAmount !== undefined) filter.amount.$lte = req.query.maxAmount;
-    }
-    const wantsPagination = req.query.page !== undefined || req.query.limit !== undefined;"), "i");
-    if (req.query.q) {
-      const escaped = req.query.q.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\    const filter = { user: req.userId };
-    if (req.query.month) filter.month = String(req.query.month);
-    else if (req.query.from || req.query.to) {
-      filter.month = {};
-      if (req.query.from) filter.month.$gte = String(req.query.from);
-      if (req.query.to) filter.month.$lte = String(req.query.to);
-    }
-
-    const wantsPagination = req.query.page !== undefined || req.query.limit !== undefined;");
-      const pattern = new RegExp(escaped, "i");
       filter.$or = [{ type: pattern }, { merchant: pattern }, { account: pattern }, { note: pattern }];
     }
     if (req.query.dateFrom || req.query.dateTo) {
