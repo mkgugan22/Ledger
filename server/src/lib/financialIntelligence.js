@@ -46,7 +46,6 @@ export function forecastMonthlyCashFlow(transactions, endMonth, horizon = 3, his
   const volatility = observed.length > 1
     ? Math.sqrt(sum(observed, (item) => (item.netCashFlow - baseline) ** 2) / observed.length)
     : 0;
-  const next = monthRange(new Date(Date.UTC(...endMonth.split("-").map((v, i) => i === 1 ? Number(v) : Number(v))).toISOString().slice(0, 7), 1).at(-1), 1);
   const [year, month] = endMonth.split("-").map(Number);
   const forecasts = Array.from({ length: Math.max(1, Math.min(horizon, 12)) }, (_, i) => {
     const date = new Date(Date.UTC(year, month - 1 + i + 1, 1));
