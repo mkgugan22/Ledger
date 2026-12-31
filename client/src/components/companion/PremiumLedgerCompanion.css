@@ -31,7 +31,8 @@
   background: rgba(14, 25, 47, .9); color: #E8EAF8; font-size: .72rem;
   line-height: 1.35; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.2);
 }
-.plc--small { width: 54px; height: 64px; }\n.plc--avatar { width: 64px; height: 74px; }
+.plc--small { width: 54px; height: 64px; }
+.plc--avatar { width: 64px; height: 74px; }
 .plc--small .plc-message { display: none; }
 .plc--large { width: 210px; height: 242px; }
 .plc--happy { --plc-glow: rgba(84, 220, 190, .32); }

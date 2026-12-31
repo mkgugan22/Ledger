@@ -66,7 +66,7 @@ function Message({ item }) {
 
   return (
     <div className={`d-flex gap-2 ${assistant ? "" : "flex-row-reverse"}`}>
-      {assistant && <LedgerAssistantAvatar size="small" />}
+      {assistant && <LedgerAssistantAvatar mood="happy" size="small" />}
       <div className={`lg-ai-message-wrap ${assistant ? "assistant" : "user"}`}>
         <div className={`lg-ai-message ${assistant ? "assistant" : "user"}`}>
           {item.content.split("\n").map((line, index) => (
@@ -306,7 +306,7 @@ export default function LedgerAI() {
 
             {sending && (
               <div className="d-flex gap-2">
-                <LedgerAssistantAvatar thinking size="small" />
+                <LedgerAssistantAvatar mood={streamingText ? "speaking" : "thinking"} size="small" />
                 {streamingText ? (
                   <div className="lg-ai-message assistant">
                     {streamingText.split("\n").map((line, index) => (
