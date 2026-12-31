@@ -6,7 +6,7 @@ import MobileBottomNav from "./MobileBottomNav.jsx";
 import AnimatedBackground from "../../lib/motion/AnimatedBackground.jsx";
 import PageTransition from "../../lib/motion/PageTransition.jsx";
 import ScrollProgress from "../../lib/motion/ScrollProgress.jsx";
-import PremiumLedgerCompanion from "../companion/PremiumLedgerCompanion.jsx";
+import RocketCompanionDock from "../companion/RocketCompanionDock.jsx";
 import ProductTour from "../onboarding/ProductTour.jsx";
 import "../../lib/motion/InteractiveLedgerCompanionEnhanced.css";
 
@@ -117,7 +117,7 @@ export default function Layout({
        * Existing page components do NOT need to be modified.
        * ============================================================
        */}
-      {location.pathname !== "/ledger-ai" && !tourOpen && <div className="plc-dock" aria-label="Ledger AI companion"><PremiumLedgerCompanion mood="idle" size="small" /></div>}
+      {location.pathname !== "/ledger-ai" && !tourOpen && <RocketCompanionDock />}
       {tourOpen && <ProductTour onComplete={onTourComplete} />}
     </div>
   );
