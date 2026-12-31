@@ -105,7 +105,8 @@ jobs:
           set -euo pipefail
           test -n "$RENDER_API_KEY" || { echo "Missing RENDER_API_KEY secret"; exit 1; }
           test -n "$RENDER_SERVICE_ID" || { echo "Missing RENDER_SERVICE_ID variable"; exit 1; }
-          response=$(curl --silent --show-error --fail-with-body -X POST "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys" -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" -d "{"commitId":"$GITHUB_SHA"}")
+          payload=$(jq -n --arg commitId "$GITHUB_SHA" '{commitId: $commitId}')
+          response=$(curl --silent --show-error --fail-with-body -X POST "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys" -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" --data "$payload")
           deploy_id=$(printf '%s' "$response" | jq -r '.id // empty')
           test -n "$deploy_id" || { echo "Render did not return a deploy ID"; exit 1; }
           for attempt in $(seq 1 60); do
